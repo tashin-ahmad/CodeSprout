@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HACKLANCE | Pro Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+
+    <div id="loginPage" class="flex items-center justify-center min-h-screen p-6">
+        <div id="loginCard" class="bg-white dark:bg-slate-900 p-10 rounded-[2.5rem] shadow-2xl w-full max-w-md border border-slate-100 dark:border-slate-800 text-center transition-transform duration-500">
+            <div class="w-12 h-12 bg-indigo-600 rounded-2xl mx-auto mb-6 flex items-center justify-center text-white font-black text-xl rotate-3">H</div>
+            <h1 class="text-3xl font-black tracking-tight mb-2">HACKLANCE</h1>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-[0.2em] mb-8">Executive Driver Portal</p>
+            <div class="space-y-4">
+                <input type="text" id="driverID" placeholder="Driver ID" class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-2 focus:ring-indigo-500 font-medium input-field">
+                <input type="password" id="password" placeholder="Passcode" class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-2 focus:ring-indigo-500 font-medium input-field">
+                <button onclick="showDashboard()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-2xl font-bold shadow-lg shadow-indigo-500/30 transition-all transform hover:-translate-y-0.5">Authorize Access</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden flex min-h-screen">
+        <aside class="w-20 lg:w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col p-6">
+            <div class="mb-10 px-2 font-black text-xl text-indigo-600 hidden lg:block uppercase tracking-tighter">Hacklance</div>
+            
+            <nav class="flex-1 space-y-3">
+                <button onclick="switchPage('home')" id="nav-home" class="nav-btn active">
+                    <span class="icon-box bg-indigo-100 text-indigo-600">■</span> 
+                    <span class="hidden lg:block">Dashboard</span>
+                </button>
+                <button onclick="switchPage('analytics')" id="nav-analytics" class="nav-btn text-slate-400">
+                    <span class="icon-box bg-emerald-100 text-emerald-600">▲</span> 
+                    <span class="hidden lg:block">Insights</span>
+                </button>
+                <button onclick="switchPage('history')" id="nav-history" class="nav-btn text-slate-400">
+                    <span class="icon-box bg-rose-100 text-rose-600">●</span> 
+                    <span class="hidden lg:block">Ledger</span>
+                </button>
+            </nav>
+
+            <div class="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <button onclick="toggleTheme()" class="w-full flex items-center gap-4 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                    <span class="text-lg" id="themeIcon">☼</span>
+                    <span class="hidden lg:block text-xs font-bold uppercase tracking-widest text-slate-500">Theme</span>
+                </button>
+                <button onclick="location.reload()" class="w-full flex items-center gap-4 p-3 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all">
+                    <span class="text-lg">×</span>
+                    <span class="hidden lg:block text-xs font-bold uppercase tracking-widest">Sign Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col h-screen overflow-hidden">
+            <header class="p-8 flex justify-between items-center bg-white/50 dark:bg-slate-950/50 backdrop-blur-md">
+                <h2 id="pageTitle" class="text-2xl font-black tracking-tight">Dashboard</h2>
+                <button onclick="exportToPDF()" class="bg-slate-900 dark:bg-white dark:text-slate-900 text-white px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:opacity-80 transition-all">Generate PDF</button>
+            </header>
+
+            <div id="pageContainer" class="flex-1 overflow-y-auto p-8 lg:p-12">
+                <section id="homePage" class="space-y-8 page-view">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="stat-card border-l-4 border-indigo-500">
+                            <p class="label">Gross Revenue</p>
+                            <h3 id="statRevenue" class="text-3xl font-black">₹0</h3>
+                        </div>
+                        <div class="stat-card border-l-4 border-rose-500">
+                            <p class="label">Total Expenses</p>
+                            <h3 id="statExpenses" class="text-3xl font-black">₹0</h3>
+                        </div>
+                        <div class="stat-card bg-indigo-600 text-white border-none shadow-xl shadow-indigo-500/20">
+                            <p class="label text-indigo-200">Net Profit</p>
+                            <h3 id="statProfit" class="text-3xl font-black">₹0</h3>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white dark:bg-slate-900 p-8 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-800">
+                            <h3 class="font-black text-sm uppercase tracking-widest mb-6 text-slate-400">Daily Entry</h3>
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <input type="number" id="fareInput" class="input-field" placeholder="Fare">
+                                    <input type="number" id="fuelInput" class="input-field" placeholder="Fuel">
+                                </div>
+                                <input type="number" id="miscInput" class="input-field" placeholder="Misc Costs">
+                                <button onclick="updateDashboard()" class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black shadow-lg hover:bg-indigo-700 transition-all uppercase tracking-widest text-[10px]">Sync Records</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col justify-center items-center text-center">
+                            <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-2">Goal Progress</p>
+                            <h4 id="goalPercent" class="text-6xl font-black tracking-tighter mb-6 italic">0%</h4>
+                            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden p-0.5">
+                                <div id="goalBar" class="bg-indigo-600 h-full rounded-full transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="analyticsPage" class="hidden page-view">
+                    <div class="bg-white dark:bg-slate-900 p-10 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm h-[500px]">
+                        <canvas id="earningsChart"></canvas>
+                    </div>
+                </section>
+
+                <section id="historyPage" class="hidden page-view">
+                    <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                                <tr>
+                                    <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Date</th>
+                                    <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Revenue</th>
+                                    <th class="p-6 text-[10px] font-black text-rose-400 uppercase tracking-widest">Expense</th>
+                                    <th class="p-6 text-[10px] font-black text-emerald-500 uppercase tracking-widest">Profit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyBody" class="divide-y divide-slate-50 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
